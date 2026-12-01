@@ -248,12 +248,20 @@ Run `envpact --help` for the full flag list.
 
 ## Authentication
 
-The CLI auto-detects which auth method to use, in this order:
+Explicit SSH URLs use SSH. For HTTPS GitHub URLs, `GITHUB_TOKEN`
+takes precedence; otherwise Git uses its configured credential helpers
+(including gh when configured with `gh auth setup-git`).
 
-1. **gh CLI** — if `gh auth status` succeeds, uses HTTPS via gh.
-2. **SSH** — if `~/.ssh/id_ed25519` (or `id_rsa`) is present.
-3. **HTTPS PAT** — if `GITHUB_TOKEN` env var is set.
-4. **Plain HTTPS** — git's stored credentials.
+Token authentication requires Git 2.31 or newer. Clone, pull, and push
+pass a repository-scoped authorization header through temporary environment
+configuration, never in the URL or command arguments. Redirects and URL
+rewrites are refused during token-authenticated operations, and Git tracing
+is disabled for those child processes to avoid persisting credentials.
+
+URLs containing embedded credentials are rejected. Existing vaults created
+with an older version may still have a token in `.git/config`: replace the
+origin URL with its credential-free HTTPS URL and rotate the old token.
+This update does not automatically modify existing vault configuration.
 
 ## Configuration
 
@@ -262,7 +270,7 @@ variables influence behaviour (names + purpose only):
 
 | Variable | Purpose |
 | :--- | :--- |
-| `GITHUB_TOKEN` | HTTPS PAT fallback for cloning/pushing the vault repo when gh CLI and SSH are unavailable. |
+| `GITHUB_TOKEN` | Token authentication for clone, pull, and push to HTTPS GitHub vault URLs; takes precedence over credential helpers. |
 | `ENVPACT_HOME` | Override the default `~/.envpact/` location for the cloned vault and global `.env`. |
 
 No secret values are ever stored in this repo. The vault itself is
