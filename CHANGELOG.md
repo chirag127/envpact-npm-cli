@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Security
+
+- Keep GitHub tokens out of clone URLs, command arguments, and saved remote configuration. Clone, pull, and push use temporary repository-scoped authentication, reject redirects and URL rewrites, and sanitize authentication failures.
+- Reject credential-bearing HTTP URLs. Existing vault users must replace any credential-bearing origin URL and rotate the old token; existing vault configuration is not modified automatically.
+- Token authentication requires Git 2.31 or newer.
+
 ## [0.3.0] - 2026-06-19
 
 ### Added
